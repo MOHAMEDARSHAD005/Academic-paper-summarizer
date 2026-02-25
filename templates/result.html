@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Summary Result</title>
+</head>
+<body>
+
+<h2>📄 AI Summary</h2>
+<pre style="white-space: pre-wrap;">{{ summary }}</pre>
+
+<hr>
+
+<h2>🖼 Extracted Diagrams</h2>
+{% for img in images %}
+    <img src="{{ url_for('static', filename='diagrams/' + img) }}"
+         width="300" style="margin:10px;">
+{% endfor %}
+
+<hr>
+
+<h2>💬 Ask Questions About This Paper</h2>
+<form id="chatForm">
+    <input type="text" id="question" placeholder="Ask a question..." size="60" required>
+    <button type="submit">Ask</button>
+</form>
+
+<pre id="chatResponse"></pre>
+
+<script>
+document.getElementById("chatForm").onsubmit = async function(e) {
+    e.preventDefault();
+    const question = document.getElementById("question").value;
+
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded"},
+        body: "question=" + encodeURIComponent(question)
+    });
+
+    const answer = await response.text();
+    document.getElementById("chatResponse").innerText = answer;
+};
+</script>
+
+</body>
+</html>
