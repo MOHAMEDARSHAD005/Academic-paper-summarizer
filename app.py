@@ -4,6 +4,7 @@ from pdf_utils.extract_text import extract_text_from_pdf
 from pdf_utils.extract_images import extract_images_from_pdf
 from ai_engine.summarizer import summarize_text
 from ai_engine.chat_engine import answer_question
+from ai_engine.chat_engine import answer_question
 
 app = Flask(__name__)
 
