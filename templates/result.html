@@ -1,35 +1,106 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Summary Result</title>
+    <title>Analysis Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
-<h2>📄 AI Summary</h2>
-<pre style="white-space: pre-wrap;">{{ summary }}</pre>
+<div class="container">
 
-<hr>
+    <!-- PDF VIEWER (BUTTON TOGGLE) -->
+    <div class="card">
+        <h2>📑 Uploaded Paper</h2>
 
-<h2>🖼 Extracted Diagrams</h2>
-{% for img in images %}
-    <img src="{{ url_for('static', filename='diagrams/' + img) }}"
-         width="300" style="margin:10px;">
-{% endfor %}
+        <button id="pdfBtn" onclick="togglePDF()" style="margin-bottom:15px;">
+            View PDF
+        </button>
 
-<hr>
+        <iframe
+            id="pdfFrame"
+            src="{{ url_for('view_pdf', filename=pdf_filename) }}"
+            width="100%"
+            height="500px"
+            style="display:none; border:1px solid #ddd; border-radius:6px;">
+        </iframe>
+    </div>
 
-<h2>💬 Ask Questions About This Paper</h2>
-<form id="chatForm">
-    <input type="text" id="question" placeholder="Ask a question..." size="60" required>
-    <button type="submit">Ask</button>
-</form>
+    <!-- SUMMARY -->
+    <div class="card">
+        <h2>📄 AI-Generated Summary</h2>
+        <p style="white-space: pre-wrap;">{{ summary }}</p>
+    </div>
 
-<pre id="chatResponse"></pre>
+    <!-- DIAGRAMS -->
+    <div class="card">
+        <h2>🖼 Extracted Diagrams</h2>
+        {% if images %}
+            {% for img in images %}
+                <img class="diagram"
+                     src="{{ url_for('static', filename='diagrams/' + img) }}">
+            {% endfor %}
+        {% else %}
+            <p>No diagrams detected in this paper.</p>
+        {% endif %}
+    </div>
 
+    <!-- CHAT -->
+    <div class="card">
+        <h2>💬 Ask Questions About This Paper</h2>
+
+        <div id="chatBox" class="chat-box"
+             style="max-height:300px; overflow-y:auto; padding:10px;">
+        </div>
+
+        <form id="chatForm">
+            <input type="text" id="question"
+                   placeholder="Ask about methodology, limitations, future scope…"
+                   required>
+            <br><br>
+            <button type="submit">Ask</button>
+            <button type="button" onclick="clearChat()" style="margin-left:10px;">
+                New Chat
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<!-- CHAT + PDF SCRIPT -->
 <script>
+const chatBox = document.getElementById("chatBox");
+const pdfFrame = document.getElementById("pdfFrame");
+const pdfBtn = document.getElementById("pdfBtn");
+
+function togglePDF() {
+    if (pdfFrame.style.display === "none") {
+        pdfFrame.style.display = "block";
+        pdfBtn.innerText = "Hide PDF";
+    } else {
+        pdfFrame.style.display = "none";
+        pdfBtn.innerText = "View PDF";
+    }
+}
+
+function addMessage(text, sender) {
+    const div = document.createElement("div");
+    div.className = "chat-message " + sender;
+    div.innerText = text;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
 document.getElementById("chatForm").onsubmit = async function(e) {
     e.preventDefault();
-    const question = document.getElementById("question").value;
+
+    const input = document.getElementById("question");
+    const question = input.value.trim();
+    if (!question) return;
+
+    addMessage(question, "user");
+    input.value = "";
+
+    addMessage("Thinking…", "bot");
 
     const response = await fetch("/chat", {
         method: "POST",
@@ -38,8 +109,12 @@ document.getElementById("chatForm").onsubmit = async function(e) {
     });
 
     const answer = await response.text();
-    document.getElementById("chatResponse").innerText = answer;
+    chatBox.lastChild.innerText = answer;
 };
+
+function clearChat() {
+    chatBox.innerHTML = "";
+}
 </script>
 
 </body>
